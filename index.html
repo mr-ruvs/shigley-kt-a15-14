@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculadora Kt - Shigley</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1f2937, #020617);
+      color: #e5e7eb;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 900px;
+      padding: 24px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 18px;
+      padding: 24px 28px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    /* ----- NUEVO: layout 2 columnas ----- */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .layout-left {
+      min-width: 0;
+    }
+
+    .layout-right {
+      min-width: 0;
+    }
+
+    .table-card {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.8);
+      padding: 12px 14px;
+      font-size: 0.85rem;
+    }
+
+    .table-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #e5e7eb;
+    }
+
+    .table-title span {
+      display: block;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      font-weight: 400;
+    }
+
+    .table-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .table-hint {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.4rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #cbd5f5;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    label {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    input,
+    select {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+      margin-bottom: 16px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(22, 163, 74, 0.5);
+      filter: brightness(1.05);
+    }
+
+    button.secondary {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+      box-shadow: none;
+    }
+
+    button.secondary:hover {
+      background: rgba(15, 23, 42, 0.8);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.6);
+    }
+
+    .results {
+      border-top: 1px dashed rgba(148, 163, 184, 0.6);
+      padding-top: 16px;
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px 18px;
+    }
+
+    .result-item {
+      font-size: 0.9rem;
+    }
+
+    .result-label {
+      color: #9ca3af;
+      margin-bottom: 2px;
+    }
+
+    .result-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #f9fafb;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.2);
+      border: 1px solid rgba(45, 212, 191, 0.5);
+      color: #a5f3fc;
+      font-size: 0.75rem;
+      margin-left: 6px;
+    }
+
+    .note {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-top: 10px;
+    }
+
+    .data-warning {
+      font-size: 0.78rem;
+      color: #f97316;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        padding: 18px 16px;
+      }
+    }
+
+    @media (max-width: 840px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      /* formulario primero, tabla abajo */
+      .layout-left {
+        order: 1;
+      }
+      .layout-right {
+        order: 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="layout">
+        <!-- IZQUIERDA: calculadora -->
+        <div class="layout-left">
+          <h1>
+            Calculadora K<sub>t</sub> – Concentradores (Shigley)
+            <span class="badge">Interpolación lineal</span>
+          </h1>
+          <div class="subtitle">
+            Basado en datos digitalizados de la figura A-15-14.<br />
+            Ingresa <strong>d</strong>, <strong>D</strong>, <strong>r</strong> y elige la curva de <strong>D/d</strong>.
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label for="dInput">d (diámetro menor)</label>
+              <input id="dInput" type="number" step="any" placeholder="Ej. 20" />
+              <div class="hint">Unidades libres (mm, in, etc.)</div>
+            </div>
+            <div class="field">
+              <label for="DInput">D (diámetro mayor)</label>
+              <input id="DInput" type="number" step="any" placeholder="Ej. 30" />
+            </div>
+            <div class="field">
+              <label for="rInput">r (radio de filete)</label>
+              <input id="rInput" type="number" step="any" placeholder="Ej. 2" />
+            </div>
+            <div class="field">
+              <label for="curveSelect">Curva de D/d</label>
+              <select id="curveSelect">
+                <option value="1.02">D/d = 1.02</option>
+                <option value="1.05">D/d = 1.05</option>
+                <option value="1.50" selected>D/d = 1.50</option>
+              </select>
+              <div class="hint">Debe coincidir con la figura que digitalizaste</div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="calcBtn">
+              ⚙ Calcular K<sub>t</sub>
+            </button>
+            <button type="button" id="resetBtn" class="secondary">
+              Limpiar
+            </button>
+          </div>
+
+          <div class="results">
+            <div class="result-item">
+              <div class="result-label">D/d calculado</div>
+              <div class="result-value" id="DdRatio">—</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">r/d calculado</div>
+              <div class="result-value" id="rdRatio">—</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">K<sub>t</sub> interpolado</div>
+              <div class="result-value" id="ktValue">—</div>
+            </div>
+          </div>
+
+          <div class="note">
+            🧮 Interpolación lineal entre dos puntos consecutivos de la curva seleccionada. <br />
+            Si r/d está fuera del rango de la tabla, se usa el valor extremo más cercano.
+          </div>
+        </div>
+
+        <!-- DERECHA: imagen de tabla -->
+        <div class="layout-right">
+          <div class="table-card">
+            <div class="table-title">
+              Tabla digitalizada
+              <span>Figura A-15-14 · K<sub>t</sub> vs r/d (D/d = 1.50, 1.05, 1.02)</span>
+            </div>
+            <!-- Cambia el nombre de la imagen por el archivo que tengas -->
+            <img src="figuras/fig_a_15_14.png" alt="Figura A-15-14 · Shigley" />
+            <div class="table-hint">
+              Puedes hacer clic derecho &gt; “Abrir imagen en una pestaña nueva” para verla en grande o descargarla.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const curves = {
+      "1.50": {
+        rOverd: [
+          0.0299, 0.0306, 0.0313, 0.0323, 0.0334, 0.0345, 0.0357, 0.0369, 0.0380, 0.0392,
+          0.0403, 0.0417, 0.0433, 0.0449, 0.0468, 0.0483, 0.0500, 0.0517, 0.0534, 0.0552,
+          0.0572, 0.0591, 0.0613, 0.0635, 0.0659, 0.0684, 0.0711, 0.0739, 0.0769, 0.0800,
+          0.0831, 0.0861, 0.0892, 0.0923, 0.0954, 0.0985, 0.1016, 0.1047, 0.1078, 0.1109,
+          0.1140, 0.1171, 0.1202, 0.1233, 0.1264, 0.1295, 0.1326, 0.1356, 0.1387, 0.1418,
+          0.1449, 0.1480, 0.1511, 0.1542, 0.1573, 0.1604, 0.1635, 0.1666, 0.1697, 0.1728,
+          0.1759, 0.1790, 0.1821, 0.1851, 0.1882, 0.1913, 0.1944, 0.1975, 0.2006, 0.2037,
+          0.2068, 0.2099, 0.2130, 0.2161, 0.2192, 0.2223, 0.2254, 0.2285, 0.2316, 0.2347,
+          0.2377, 0.2408, 0.2439, 0.2470, 0.2501, 0.2532, 0.2563, 0.2594, 0.2625, 0.2656,
+          0.2687, 0.2718, 0.2749, 0.2780, 0.2811, 0.2842, 0.2872, 0.2903, 0.2934, 0.2965,
+          0.2992
+        ],
+        kt: [
+          2.9933, 2.9717, 2.9482, 2.9142, 2.8806, 2.8478, 2.8153, 2.7824, 2.7501, 2.7217,
+          2.6918, 2.6603, 2.6257, 2.5910, 2.5563, 2.5262, 2.4945, 2.4638, 2.4347, 2.4046,
+          2.3739, 2.3442, 2.3142, 2.2839, 2.2537, 2.2232, 2.1927, 2.1628, 2.1328, 2.1041,
+          2.0769, 2.0509, 2.0268, 2.0039, 1.9824, 1.9621, 1.9425, 1.9241, 1.9063, 1.8898,
+          1.8739, 1.8584, 1.8441, 1.8302, 1.8169, 1.8041, 1.7919, 1.7801, 1.7687, 1.7579,
+          1.7472, 1.7372, 1.7271, 1.7179, 1.7085, 1.6996, 1.6911, 1.6825, 1.6745, 1.6665,
+          1.6589, 1.6514, 1.6439, 1.6372, 1.6299, 1.6232, 1.6167, 1.6102, 1.6037, 1.5975,
+          1.5916, 1.5858, 1.5799, 1.5740, 1.5686, 1.5629, 1.5574, 1.5521, 1.5468, 1.5415,
+          1.5364, 1.5314, 1.5265, 1.5215, 1.5167, 1.5119, 1.5073, 1.5026, 1.4979, 1.4935,
+          1.4888, 1.4842, 1.4798, 1.4755, 1.4711, 1.4668, 1.4624, 1.4583, 1.4538, 1.4497,
+          1.4444
+        ]
+      },
+
+      "1.05": {
+        rOverd: [
+          0.0248, 0.0260, 0.0270, 0.0281, 0.0293, 0.0305, 0.0316, 0.0330, 0.0346,
+          0.0364, 0.0379, 0.0396, 0.0413, 0.0431, 0.0451, 0.0470, 0.0492, 0.0515,
+          0.0541, 0.0568, 0.0596, 0.0625, 0.0656, 0.0687, 0.0718, 0.0749, 0.0780,
+          0.0811, 0.0842, 0.0873, 0.0904, 0.0935, 0.0966, 0.0996, 0.1027, 0.1058,
+          0.1089, 0.1120, 0.1151, 0.1182, 0.1213, 0.1244, 0.1275, 0.1306, 0.1337,
+          0.1368, 0.1399, 0.1430, 0.1461, 0.1491, 0.1522, 0.1553, 0.1584, 0.1615,
+          0.1646, 0.1677, 0.1708, 0.1739, 0.1770, 0.1801, 0.1832, 0.1863, 0.1894,
+          0.1925, 0.1956, 0.1986, 0.2017, 0.2048, 0.2079, 0.2110, 0.2141, 0.2172,
+          0.2203, 0.2234, 0.2265, 0.2296, 0.2327, 0.2358, 0.2389, 0.2420, 0.2451,
+          0.2482, 0.2512, 0.2543, 0.2574, 0.2605, 0.2636, 0.2667, 0.2698, 0.2729,
+          0.2760, 0.2791, 0.2822, 0.2853, 0.2884, 0.2915, 0.2946, 0.2977, 0.2996
+        ],
+        kt: [
+          2.5896, 2.5567, 2.5254, 2.4956, 2.4628, 2.4320, 2.4028, 2.3717, 2.3380,
+          2.3065, 2.2759, 2.2452, 2.2153, 2.1851, 2.1547, 2.1258, 2.0964, 2.0653,
+          2.0347, 2.0041, 1.9749, 1.9455, 1.9175, 1.8912, 1.8667, 1.8442, 1.8229,
+          1.8030, 1.7842, 1.7667, 1.7502, 1.7348, 1.7203, 1.7061, 1.6938, 1.6819,
+          1.6706, 1.6598, 1.6483, 1.6374, 1.6280, 1.6186, 1.6099, 1.6014, 1.5938,
+          1.5861, 1.5789, 1.5719, 1.5650, 1.5586, 1.5524, 1.5465, 1.5408, 1.5350,
+          1.5297, 1.5246, 1.5195, 1.5144, 1.5097, 1.5051, 1.5005, 1.4962, 1.4918,
+          1.4876, 1.4834, 1.4794, 1.4754, 1.4718, 1.4676, 1.4641, 1.4604, 1.4565,
+          1.4530, 1.4497, 1.4458, 1.4424, 1.4391, 1.4357, 1.4321, 1.4287, 1.4255,
+          1.4220, 1.4185, 1.4153, 1.4121, 1.4086, 1.4051, 1.4019, 1.3986, 1.3955,
+          1.3919, 1.3886, 1.3852, 1.3820, 1.3784, 1.3749, 1.3716, 1.3682, 1.3667
+        ]
+      },
+
+      "1.02": {
+        rOverd: [
+          0.0250, 0.0262, 0.0278, 0.0298, 0.0316, 0.0335, 0.0357, 0.0379, 0.0404,
+          0.0433, 0.0462, 0.0493, 0.0524, 0.0555, 0.0586, 0.0617, 0.0648, 0.0679,
+          0.0710, 0.0740, 0.0771, 0.0802, 0.0833, 0.0864, 0.0895, 0.0926, 0.0957,
+          0.0988, 0.1019, 0.1050, 0.1081, 0.1112, 0.1143, 0.1174, 0.1205, 0.1236,
+          0.1266, 0.1297, 0.1328, 0.1359, 0.1390, 0.1421, 0.1452, 0.1483, 0.1514,
+          0.1545, 0.1576, 0.1607, 0.1638, 0.1669, 0.1700, 0.1731, 0.1761, 0.1792,
+          0.1823, 0.1854, 0.1885, 0.1916, 0.1947, 0.1978, 0.2009, 0.2040, 0.2071,
+          0.2102, 0.2133, 0.2164, 0.2195, 0.2226, 0.2257, 0.2287, 0.2318, 0.2349,
+          0.2380, 0.2411, 0.2442, 0.2473, 0.2504, 0.2535, 0.2566, 0.2597, 0.2628,
+          0.2659, 0.2690, 0.2721, 0.2752, 0.2782, 0.2813, 0.2844, 0.2875, 0.2906,
+          0.2937, 0.2968, 0.2993
+        ],
+        kt: [
+          2.1201, 2.0868, 2.0545, 2.0190, 1.9870, 1.9554, 1.9254, 1.8965, 1.8669,
+          1.8376, 1.8090, 1.7822, 1.7573, 1.7349, 1.7143, 1.6948, 1.6767, 1.6606,
+          1.6441, 1.6294, 1.6155, 1.6024, 1.5903, 1.5783, 1.5675, 1.5568, 1.5467,
+          1.5374, 1.5283, 1.5198, 1.5116, 1.5039, 1.4962, 1.4888, 1.4820, 1.4757,
+          1.4691, 1.4631, 1.4573, 1.4516, 1.4462, 1.4410, 1.4363, 1.4313, 1.4265,
+          1.4221, 1.4178, 1.4134, 1.4093, 1.4052, 1.4016, 1.3981, 1.3945, 1.3908,
+          1.3875, 1.3844, 1.3810, 1.3780, 1.3748, 1.3718, 1.3689, 1.3661, 1.3634,
+          1.3606, 1.3580, 1.3553, 1.3528, 1.3503, 1.3477, 1.3452, 1.3430, 1.3403,
+          1.3379, 1.3358, 1.3337, 1.3313, 1.3291, 1.3267, 1.3247, 1.3226, 1.3204,
+          1.3183, 1.3159, 1.3139, 1.3119, 1.3096, 1.3075, 1.3051, 1.3032, 1.3011,
+          1.2989, 1.2967, 1.2924
+        ]
+      }
+    };
+
+    function interpolateKt(rOverd, curveKey) {
+      const curve = curves[curveKey];
+      if (!curve) {
+        throw new Error("Curva no encontrada para D/d = " + curveKey);
+      }
+
+      const xs = curve.rOverd;
+      const ys = curve.kt;
+
+      if (!xs || !ys || xs.length === 0 || ys.length === 0 || xs.length !== ys.length) {
+        throw new Error("Datos incompletos o mal definidos para la curva " + curveKey);
+      }
+
+      const x = rOverd;
+
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+
+      for (let i = 0; i < xs.length - 1; i++) {
+        const x1 = xs[i];
+        const x2 = xs[i + 1];
+
+        if (x >= x1 && x <= x2) {
+          const y1 = ys[i];
+          const y2 = ys[i + 1];
+          const y = y1 + ((x - x1) * (y2 - y1)) / (x2 - x1);
+          return y;
+        }
+      }
+
+      return NaN;
+    }
+
+    const dInput = document.getElementById("dInput");
+    const DInput = document.getElementById("DInput");
+    const rInput = document.getElementById("rInput");
+    const curveSelect = document.getElementById("curveSelect");
+
+    const DdRatioEl = document.getElementById("DdRatio");
+    const rdRatioEl = document.getElementById("rdRatio");
+    const ktValueEl = document.getElementById("ktValue");
+
+    const calcBtn = document.getElementById("calcBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function formatNumber(value, decimals = 4) {
+      if (isNaN(value)) return "—";
+      return value.toFixed(decimals).replace(".", ",");
+    }
+
+    function calculate() {
+      const d = parseFloat(dInput.value);
+      const D = parseFloat(DInput.value);
+      const r = parseFloat(rInput.value);
+      const curveKey = curveSelect.value;
+
+      if (isNaN(d) || isNaN(D) || isNaN(r) || d <= 0) {
+        alert("Por favor ingresa valores válidos de d, D y r (d > 0).");
+        return;
+      }
+
+      const Dd = D / d;
+      const rd = r / d;
+
+      let kt;
+      try {
+        kt = interpolateKt(rd, curveKey);
+      } catch (e) {
+        alert("Error en los datos de la curva: " + e.message);
+        return;
+      }
+
+      DdRatioEl.textContent = formatNumber(Dd, 3);
+      rdRatioEl.textContent = formatNumber(rd, 4);
+      ktValueEl.textContent = isNaN(kt) ? "—" : formatNumber(kt, 3);
+    }
+
+    function resetAll() {
+      dInput.value = "";
+      DInput.value = "";
+      rInput.value = "";
+      curveSelect.value = "1.50";
+
+      DdRatioEl.textContent = "—";
+      rdRatioEl.textContent = "—";
+      ktValueEl.textContent = "—";
+    }
+
+    calcBtn.addEventListener("click", calculate);
+    resetBtn.addEventListener("click", resetAll);
+  </script>
+</body>
+</html>
